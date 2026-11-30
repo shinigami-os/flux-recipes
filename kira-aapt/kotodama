@@ -1,0 +1,39 @@
+[meta]
+name = kira-aapt
+version = 37.0.0
+description = "Android asset packaging tools aapt and aapt2 (Google build-tools) - not in Alpine's index"
+license = Android-SDK-License
+size = 12
+
+[source]
+url = https://dl.google.com/android/repository/build-tools_r37_linux.zip
+sha256 = 01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060
+
+[deps]
+build = unzip
+runtime = gcompat libgcc
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+# Google only ships these as glibc binaries, hence gcompat (it provides
+# /lib64/ld-linux-x86-64.so.2 and the libc.so.6 family). They find libc++.so
+# through $ORIGIN/lib64, so they stay in their own directory and /usr/bin gets
+# wrappers instead of symlinks (musl would resolve $ORIGIN from the symlink path)
+install -dm755 "$DESTDIR/usr/lib/android-build-tools/lib64" "$DESTDIR/usr/bin"
+install -m755 aapt aapt2 "$DESTDIR/usr/lib/android-build-tools/"
+install -m755 lib64/libc++.so lib64/libc++.so.1 "$DESTDIR/usr/lib/android-build-tools/lib64/"
+for bin in aapt aapt2; do
+    cat > "$DESTDIR/usr/bin/$bin" <<EOF
+#!/bin/sh
+LD_LIBRARY_PATH=/usr/lib/android-build-tools/lib64\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH} exec /usr/lib/android-build-tools/$bin "\$@"
+EOF
+    chmod 755 "$DESTDIR/usr/bin/$bin"
+done

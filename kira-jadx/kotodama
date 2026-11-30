@@ -1,0 +1,34 @@
+[meta]
+name = kira-jadx
+version = 1.5.7
+description = "Dex to Java decompiler with CLI and GUI - not in Alpine's index"
+license = Apache-2.0
+size = 85
+
+[source]
+url = https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
+sha256 = 1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3
+
+[deps]
+build = unzip
+runtime = openjdk21
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+# the release zip has no top-level directory, so flux's zip extraction (which
+# hoists the contents of every top-level dir) flattens bin/ and lib/ into the
+# build root: put them back, the launchers find the jar through ../lib
+install -dm755 "$DESTDIR/usr/lib/jadx/bin" "$DESTDIR/usr/lib/jadx/lib" "$DESTDIR/usr/bin"
+install -m755 jadx jadx-gui "$DESTDIR/usr/lib/jadx/bin/"
+install -m644 jadx-*-all.jar "$DESTDIR/usr/lib/jadx/lib/"
+# the launchers resolve symlinks to find APP_HOME, and fall back to "java" from PATH
+ln -sf /usr/lib/jadx/bin/jadx "$DESTDIR/usr/bin/jadx"
+ln -sf /usr/lib/jadx/bin/jadx-gui "$DESTDIR/usr/bin/jadx-gui"

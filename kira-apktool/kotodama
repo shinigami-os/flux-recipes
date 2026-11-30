@@ -1,0 +1,33 @@
+[meta]
+name = kira-apktool
+version = 3.0.3
+description = "Decode and rebuild Android APK resources - not in Alpine's index"
+license = Apache-2.0
+size = 15
+
+[source]
+url = https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+sha256 = dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423
+
+[deps]
+build =
+runtime = openjdk21 kira-aapt
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+# a bare .jar source is copied into the build dir under its original name
+install -Dm644 apktool_3.0.3.jar "$DESTDIR/usr/share/java/apktool/apktool.jar"
+install -dm755 "$DESTDIR/usr/bin"
+cat > "$DESTDIR/usr/bin/apktool" <<'EOF'
+#!/bin/sh
+exec java -Xmx1024m -jar /usr/share/java/apktool/apktool.jar "$@"
+EOF
+chmod 755 "$DESTDIR/usr/bin/apktool"

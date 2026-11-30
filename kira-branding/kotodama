@@ -1,7 +1,7 @@
 [meta]
 name = kira-branding
-version = 1.5
-description = "Kira Linux shell branding: zshrc, powerlevel10k theme, fetch script, keymaps, wallpapers"
+version = 1.6
+description = "Kira Linux shell branding: zshrc, auto-venv hook, powerlevel10k theme, fetch script, keymaps, wallpapers"
 license = MIT
 size = 1
 
@@ -27,6 +27,9 @@ install -m644 "$FLUX_RECIPE_DIR/files/zshrc" "$DESTDIR/root/.zshrc"
 install -m644 "$FLUX_RECIPE_DIR/files/p10k.zsh" "$DESTDIR/root/.p10k.zsh"
 install -m644 "$FLUX_RECIPE_DIR/files/zshrc" "$DESTDIR/etc/skel/.zshrc"
 install -m644 "$FLUX_RECIPE_DIR/files/p10k.zsh" "$DESTDIR/etc/skel/.p10k.zsh"
+# Alpine's /etc/zsh/zshrc sources every *.zsh in this dir: every user gets it, existing
+# ~/.zshrc copies from /etc/skel included
+install -Dm644 "$FLUX_RECIPE_DIR/files/autovenv.zsh" "$DESTDIR/etc/zsh/zshrc.d/kira-autovenv.zsh"
 install -m755 "$FLUX_RECIPE_DIR/files/fetch" "$DESTDIR/usr/bin/fetch"
 # the full layout library - kira-installer lists and copies from here, both live
 # on the ISO and in the target chroot after this package lands there

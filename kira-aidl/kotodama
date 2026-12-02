@@ -1,0 +1,35 @@
+[meta]
+name = kira-aidl
+version = 37.0.0
+description = "Android interface definition language compiler (Google build-tools)"
+license = Android-SDK-License
+size = 4
+
+[source]
+url = https://dl.google.com/android/repository/build-tools_r37_linux.zip
+sha256 = 01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060
+
+[deps]
+build = unzip
+runtime = kira-android-libs gcompat libgcc
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+install -dm755 "$DESTDIR/usr/lib/android-build-tools"
+install -m755 aidl "$DESTDIR/usr/lib/android-build-tools/"
+install -dm755 "$DESTDIR/usr/bin"
+for bin in aidl; do
+    cat > "$DESTDIR/usr/bin/$bin" <<EOF
+#!/bin/sh
+LD_LIBRARY_PATH=/usr/lib/android-build-tools/lib64\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH} exec /usr/lib/android-build-tools/$bin "\$@"
+EOF
+    chmod 755 "$DESTDIR/usr/bin/$bin"
+done

@@ -1,0 +1,25 @@
+[meta]
+name = kira-android-build-tools
+version = 37.0.0
+description = "All the Android build-tools"
+license = Android-SDK-License
+size = 0
+
+[source]
+url =
+sha256 =
+
+[deps]
+build =
+runtime = kira-aapt kira-aidl kira-apksigner kira-d8 kira-dexdump kira-renderscript kira-split-select kira-zipalign
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install

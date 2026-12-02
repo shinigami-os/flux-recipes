@@ -1,0 +1,26 @@
+[meta]
+name = kira-dexdump
+version = 37.0.0
+description = "Android DEX file dumper (Google build-tools)"
+license = Android-SDK-License
+size = 4
+
+[source]
+url = https://dl.google.com/android/repository/build-tools_r37_linux.zip
+sha256 = 01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060
+
+[deps]
+build = unzip
+runtime = gcompat libgcc
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+install -Dm755 dexdump "$DESTDIR/usr/bin/dexdump"

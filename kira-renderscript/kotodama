@@ -1,0 +1,41 @@
+[meta]
+name = kira-renderscript
+version = 37.0.0
+description = "Android RenderScript compilers llvm-rs-cc and bcc_compat (Google build-tools)"
+license = Android-SDK-License
+size = 113
+
+[source]
+url = https://dl.google.com/android/repository/build-tools_r37_linux.zip
+sha256 = 01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060
+
+[deps]
+build = unzip
+runtime = kira-android-libs gcompat libgcc libncursesw zlib bash
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+install -dm755 "$DESTDIR/usr/lib/android-build-tools/lib64" "$DESTDIR/usr/lib/android-build-tools/lld-bin"
+install -m755 llvm-rs-cc bcc_compat lld "$DESTDIR/usr/lib/android-build-tools/"
+install -m755 lld-bin/lld "$DESTDIR/usr/lib/android-build-tools/lld-bin/"
+install -m755 lib64/libLLVM_android.so lib64/libbcc.so lib64/libbcinfo.so lib64/libclang_android.so "$DESTDIR/usr/lib/android-build-tools/lib64/"
+cp -r renderscript "$DESTDIR/usr/lib/android-build-tools/"
+# libLLVM wants ncurses 5, which Alpine does not ship; the four terminfo calls it makes exist in ncurses 6
+ln -s /usr/lib/libncursesw.so.6 "$DESTDIR/usr/lib/android-build-tools/lib64/libncurses.so.5"
+ln -s /usr/lib/libncursesw.so.6 "$DESTDIR/usr/lib/android-build-tools/lib64/libtinfo.so.5"
+install -dm755 "$DESTDIR/usr/bin"
+for bin in llvm-rs-cc bcc_compat; do
+    cat > "$DESTDIR/usr/bin/$bin" <<EOF
+#!/bin/sh
+LD_LIBRARY_PATH=/usr/lib/android-build-tools/lib64\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH} exec /usr/lib/android-build-tools/$bin "\$@"
+EOF
+    chmod 755 "$DESTDIR/usr/bin/$bin"
+done

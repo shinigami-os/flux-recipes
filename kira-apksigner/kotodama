@@ -1,0 +1,30 @@
+[meta]
+name = kira-apksigner
+version = 37.0.0
+description = "Android APK signing and verification tool (Google build-tools)"
+license = Android-SDK-License
+size = 2
+
+[source]
+url = https://dl.google.com/android/repository/build-tools_r37_linux.zip
+sha256 = 01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060
+
+[deps]
+build = unzip
+runtime = openjdk21 bash
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+# upstream launcher: it finds its jar in lib/ next to itself and handles -J options
+install -Dm755 apksigner "$DESTDIR/usr/lib/android-build-tools/apksigner"
+install -Dm644 lib/apksigner.jar "$DESTDIR/usr/lib/android-build-tools/lib/apksigner.jar"
+install -dm755 "$DESTDIR/usr/bin"
+ln -s ../lib/android-build-tools/apksigner "$DESTDIR/usr/bin/apksigner"

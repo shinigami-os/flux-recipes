@@ -1,6 +1,6 @@
 [meta]
 name = kira-session-bus
-version = 1.3
+version = 1.4
 description = "System message bus and policy daemon: dbus and polkit plus their runit services"
 license = MIT
 size = 1
@@ -24,6 +24,9 @@ cflags =
 install -dm755 "$DESTDIR/etc/sv/dbus" "$DESTDIR/etc/sv/polkitd"
 install -m755 "$FLUX_RECIPE_DIR/files/dbus/run" "$DESTDIR/etc/sv/dbus/run"
 install -m755 "$FLUX_RECIPE_DIR/files/polkitd/run" "$DESTDIR/etc/sv/polkitd/run"
+# only runit starts elogind: when D-Bus won the race at boot, runit's own copy restarted every second beside it
+install -Dm644 "$FLUX_RECIPE_DIR/files/org.freedesktop.login1.service" \
+    "$DESTDIR/usr/local/share/dbus-1/system-services/org.freedesktop.login1.service"
 
 %post-install
 grep -q "^messagebus:" /etc/passwd || \

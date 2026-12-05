@@ -1,6 +1,6 @@
 [meta]
 name = kira-desktop-apps
-version = 1.3
+version = 1.4
 description = "Kira's shared default GUI apps: boot inspector (kokuin), browser, PDF/image/media viewers, calculator, archiver, editors - shared by every desktop meta-package instead of each one drifting its own list"
 license = MIT
 size = 1
@@ -28,11 +28,14 @@ install -Dm755 "$FLUX_RECIPE_DIR/files/code" "$DESTDIR/usr/bin/code"
 # anywhere in the package) - without this it's unreachable from fuzzel and
 # unusable as a mimeapps.list default, since that needs a real .desktop id
 install -Dm644 "$FLUX_RECIPE_DIR/files/mupdf-gl.desktop" "$DESTDIR/usr/share/applications/mupdf-gl.desktop"
+# without defaults, whatever sorts first in the MIME cache opens a file
+install -Dm644 "$FLUX_RECIPE_DIR/files/mimeapps.list" "$DESTDIR/etc/xdg/mimeapps.list"
 
 %post-install
 # VS Code isn't in Alpine's own repo (proprietary MS build) - kira-flatpak (a
 # runtime dep above) already lands Flathub before this runs, so pull it from
 # there. Guarded so a reinstall/upgrade of this package doesn't redownload it.
-if ! flatpak info com.visualstudio.code >/dev/null 2>&1; then
+# skipped in a chroot, where the app cannot be unpacked after its download: the installer does it itself
+if unshare -U true 2>/dev/null && ! flatpak info com.visualstudio.code >/dev/null 2>&1; then
     flatpak install -y flathub com.visualstudio.code || true
 fi

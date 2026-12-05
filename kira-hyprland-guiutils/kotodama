@@ -1,0 +1,30 @@
+[meta]
+name = kira-hyprland-guiutils
+version = 0.2.2
+description = "Hyprland's dialogs and helper windows, built here because Alpine does not carry them"
+license = BSD-3-Clause
+size = 1
+
+[source]
+url = git+https://github.com/hyprwm/hyprland-guiutils#v0.2.2
+sha256 = a16ad89ed5fb4192c966018a80c652de8d96f748
+
+[deps]
+build = gcc g++ libc-dev cmake ninja pkgconf kira-hyprtoolkit hyprutils-dev hyprlang-dev libxkbcommon-dev libdrm-dev pixman-dev
+runtime = libstdc++ libgcc kira-hyprtoolkit hyprutils hyprlang libxkbcommon libdrm pixman
+
+[build]
+cflags = -O2 -pipe -march=x86-64-v2
+
+%pre-build
+
+%build
+cmake -S . -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+
+%post-build
+
+%install
+DESTDIR="$DESTDIR" cmake --install build

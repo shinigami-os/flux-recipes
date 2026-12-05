@@ -1,6 +1,6 @@
 [meta]
 name = kira-net
-version = 1.14
+version = 1.15
 description = "Networking stack: NetworkManager (internal DHCP, manages wifi+ethernet+bluetooth PAN), wpa_supplicant, bluez, libnl plus their runit services"
 license = MIT
 size = 1
@@ -9,7 +9,7 @@ size = 1
 
 [deps]
 build =
-runtime = networkmanager networkmanager-cli networkmanager-wifi networkmanager-bluetooth wpa_supplicant libnl3 openssh bluez
+runtime = networkmanager networkmanager-cli networkmanager-wifi networkmanager-bluetooth wpa_supplicant libnl3 openssh bluez wireless-regdb
 
 [build]
 cflags =

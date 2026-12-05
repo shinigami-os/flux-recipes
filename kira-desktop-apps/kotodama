@@ -1,6 +1,6 @@
 [meta]
 name = kira-desktop-apps
-version = 1.6
+version = 1.7
 description = "Kira's shared default GUI apps: boot inspector (kokuin), browser, PDF/image/media viewers, calculator, archiver, editors - shared by every desktop meta-package instead of each one drifting its own list"
 license = MIT
 size = 1
@@ -28,10 +28,16 @@ install -Dm755 "$FLUX_RECIPE_DIR/files/code" "$DESTDIR/usr/bin/code"
 # anywhere in the package) - without this it's unreachable from fuzzel and
 # unusable as a mimeapps.list default, since that needs a real .desktop id
 install -Dm644 "$FLUX_RECIPE_DIR/files/mupdf-gl.desktop" "$DESTDIR/usr/share/applications/mupdf-gl.desktop"
-# without defaults, whatever sorts first in the MIME cache opens a file
-install -Dm644 "$FLUX_RECIPE_DIR/files/mimeapps.list" "$DESTDIR/etc/xdg/mimeapps.list"
+# without defaults, whatever sorts first in the MIME cache opens a file. The lowest-ranked place: a desktop's own list
+# (Sleex's in /etc/xdg, The Line's) and the user's both win over it
+install -Dm644 "$FLUX_RECIPE_DIR/files/mimeapps.list" "$DESTDIR/usr/share/applications/mimeapps.list"
 
 %post-install
+# 1.4 to 1.6 put the list in /etc/xdg, over Sleex's: remove it when it is still that one
+old=/etc/xdg/mimeapps.list
+if [ -f "$old" ] && [ "$(grep -v '^inode/directory=' "$old")" = "$(grep -v '^inode/directory=' "$FLUX_RECIPE_DIR/files/mimeapps.list")" ]; then
+    rm -f "$old"
+fi
 # VS Code isn't in Alpine's own repo (proprietary MS build) - kira-flatpak (a
 # runtime dep above) already lands Flathub before this runs, so pull it from
 # there. Guarded so a reinstall/upgrade of this package doesn't redownload it.

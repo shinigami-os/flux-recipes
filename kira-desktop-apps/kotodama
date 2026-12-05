@@ -1,6 +1,6 @@
 [meta]
 name = kira-desktop-apps
-version = 1.4
+version = 1.5
 description = "Kira's shared default GUI apps: boot inspector (kokuin), browser, PDF/image/media viewers, calculator, archiver, editors - shared by every desktop meta-package instead of each one drifting its own list"
 license = MIT
 size = 1

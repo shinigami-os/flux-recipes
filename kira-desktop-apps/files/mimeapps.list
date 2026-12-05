@@ -1,4 +1,5 @@
 [Default Applications]
+inode/directory=voxel.desktop
 text/html=firefox.desktop
 application/xhtml+xml=firefox.desktop
 x-scheme-handler/http=firefox.desktop

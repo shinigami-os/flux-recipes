@@ -1,6 +1,6 @@
 [meta]
 name = kira-branding
-version = 1.6
+version = 1.7
 description = "Kira Linux shell branding: zshrc, auto-venv hook, powerlevel10k theme, fetch script, keymaps, wallpapers"
 license = MIT
 size = 1
@@ -34,7 +34,7 @@ install -m755 "$FLUX_RECIPE_DIR/files/fetch" "$DESTDIR/usr/bin/fetch"
 # the full layout library - kira-installer lists and copies from here, both live
 # on the ISO and in the target chroot after this package lands there
 cp -r "$FLUX_RECIPE_DIR/files/keymaps/available/." "$DESTDIR/usr/share/kira-keymaps/"
-# active console/greeter keymap: exactly one file, kira-base's runit stage 1
-# and kira-greetd's start-greeter.sh both just grab whatever's here - QWERTY
-# (us) by default, kira-installer swaps this for whatever the user picked
-install -m644 "$FLUX_RECIPE_DIR/files/keymaps/available/us.bmap" "$DESTDIR/etc/keymaps/us.bmap"
+
+%post-install
+# exactly one file is the active console and greeter keymap: us only when none was chosen yet
+ls /etc/keymaps/*.bmap >/dev/null 2>&1 || cp /usr/share/kira-keymaps/us.bmap /etc/keymaps/

@@ -1,0 +1,29 @@
+[meta]
+name = kira-automount
+version = 1.0
+description = "USB sticks and cards mount by themselves in a desktop session (udisks2 and udiskie), under /run/media/<user>"
+license = MIT
+size = 1
+
+[source]
+
+[deps]
+build =
+runtime = blkid udisks2 udiskie exfatprogs ntfs-3g dbus-daemon-launch-helper
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+install -Dm644 "$FLUX_RECIPE_DIR/files/62-kira-automount.rules" "$DESTDIR/usr/lib/udev/rules.d/62-kira-automount.rules"
+
+%post-install
+# sticks already plugged in are read again with the new rule
+udevadm control --reload 2>/dev/null || true
+udevadm trigger --action=change --subsystem-match=block 2>/dev/null || true

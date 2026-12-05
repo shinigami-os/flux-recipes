@@ -1,0 +1,5 @@
+# eudev is built without its blkid builtin: udisks needs the filesystem's type on every block device, a stick
+# formatted without a partition table too
+ACTION=="remove", GOTO="kira_automount_end"
+SUBSYSTEM=="block", ENV{ID_FS_USAGE}=="", IMPORT{program}="/sbin/blkid -o udev -p $devnode"
+LABEL="kira_automount_end"

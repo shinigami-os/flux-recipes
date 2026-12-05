@@ -73,6 +73,8 @@ exec dbus-run-session -- sh -c '
     pipewire &
     wireplumber &
     pipewire-pulse &
+    # USB sticks mount by themselves (kira-automount)
+    command -v udiskie >/dev/null && udiskie --no-tray &
     mkdir -p "$HOME/.local/service"
     pkill -HUP -f "runsvdir $HOME/.local/service" && sleep 1
     runsvdir "$HOME/.local/service" >/dev/null 2>&1 &

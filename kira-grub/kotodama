@@ -1,6 +1,6 @@
 [meta]
 name = kira-grub
-version = 1.3
+version = 1.4
 description = "Kira's GRUB defaults: other systems found by os-prober, a graphical menu and Kira's theme (drawn like The Line)"
 license = MIT
 size = 1

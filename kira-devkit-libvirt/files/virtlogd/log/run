@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p /var/log/virtlogd
+exec svlogd -tt /var/log/virtlogd

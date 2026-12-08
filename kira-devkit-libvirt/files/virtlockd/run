@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/sbin/virtlockd 2>&1

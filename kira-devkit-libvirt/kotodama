@@ -1,0 +1,45 @@
+[meta]
+name = kira-devkit-libvirt
+version = 1.0
+description = "Virtual machines: virt-manager, libvirt and QEMU/KVM, plus the runit services Alpine's own packages never ship (they only come as OpenRC scripts)"
+license = MIT
+category = virtualization
+size = 0
+
+[source]
+url =
+sha256 =
+
+[deps]
+build =
+runtime = virt-manager virt-install virt-viewer libvirt libvirt-daemon libvirt-client libvirt-qemu qemu-system-x86_64 qemu-img qemu-hw-display-virtio-gpu qemu-hw-display-qxl qemu-hw-usb-host qemu-hw-usb-redirect qemu-ui-spice-core qemu-ui-opengl qemu-chardev-spice swtpm dnsmasq iptables nftables passt kira-session-bus
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+# libvirt-daemon-openrc is all Alpine ships to run the daemons, and Kira has no OpenRC: runsvdir
+# watches /etc/sv, so a directory dropped there is started at boot (and right away, below)
+for svc in virtlogd virtlockd libvirtd; do
+    install -dm755 "$DESTDIR/etc/sv/$svc/log"
+    install -m755 "$FLUX_RECIPE_DIR/files/$svc/run" "$DESTDIR/etc/sv/$svc/run"
+    install -m755 "$FLUX_RECIPE_DIR/files/$svc/log/run" "$DESTDIR/etc/sv/$svc/log/run"
+done
+
+%post-install
+# the polkit rule that lets the libvirt group manage VMs without a password is Alpine's own, but
+# nothing puts anyone in the group - without it virt-manager cannot open qemu:///system.
+# The installer's real user is the lowest UID in 1000-59999, same convention as kira-devkit-docker.
+addgroup -S libvirt 2>/dev/null || true
+real_user=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
+if [ -n "$real_user" ]; then
+    addgroup "$real_user" libvirt 2>/dev/null || true
+    addgroup "$real_user" kvm 2>/dev/null || true
+fi
+sv up /etc/sv/virtlogd /etc/sv/virtlockd /etc/sv/libvirtd 2>/dev/null || true

@@ -1,0 +1,11 @@
+#!/bin/sh
+# needs virtlogd (VM console logs) and the system bus (polkit decides who may manage VMs)
+i=0
+while { [ ! -S /run/libvirt/virtlogd-sock ] || [ ! -S /run/dbus/system_bus_socket ]; } && [ $i -lt 20 ]; do
+    sleep 1
+    i=$((i + 1))
+done
+# the default network wants these; a module that is built in or missing is no reason to stop
+for m in vhost_net kvm_intel kvm_amd; do modprobe -q "$m" 2>/dev/null || true; done
+mkdir -p /etc/libvirt/lxc /etc/libvirt/nwfilter /etc/libvirt/qemu /etc/libvirt/storage
+exec /usr/sbin/libvirtd 2>&1

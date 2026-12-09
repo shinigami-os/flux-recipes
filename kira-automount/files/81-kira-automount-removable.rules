@@ -1,0 +1,5 @@
+# udisks hides EFI and other boot partitions (80-udisks2.rules). On a USB stick or disk they are the user's to open, as on
+# other systems; those of the internal disks stay hidden
+ACTION=="remove", GOTO="kira_removable_end"
+SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{ID_FS_USAGE}=="filesystem", ENV{UDISKS_IGNORE}="0"
+LABEL="kira_removable_end"

@@ -1,0 +1,37 @@
+[meta]
+name = kira-flameshot
+version = 14.0.0
+description = "Flameshot built against Kira's own Qt: Alpine's package was built against Qt 6.11, and on 6.12 dragging a selection does nothing"
+license = GPL-3.0-or-later
+size = 5
+
+[source]
+url = git+https://github.com/flameshot-org/flameshot#v14.0.0
+sha256 = e408812d77ff1835957f85796c4cf737466bd69d
+
+[deps]
+build = gcc g++ libc-dev cmake ninja pkgconf git qt6-qtbase-dev qt6-qtsvg-dev qt6-qttools-dev kguiaddons-dev
+runtime = qt6-qtbase qt6-qtsvg kguiaddons
+
+[build]
+cflags = -O2 -pipe
+
+%pre-build
+
+%build
+# USE_WAYLAND_CLIPBOARD: without it a copied capture is lost on Wayland once the editor closes
+cmake -S . -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DUSE_WAYLAND_CLIPBOARD=ON \
+    -DDISABLE_UPDATE_CHECKER=ON
+cmake --build build
+
+%post-build
+
+%install
+DESTDIR="$DESTDIR" cmake --install build
+# the static libraries and headers of the two libraries the build fetches for itself
+rm -rf "$DESTDIR/usr/include" "$DESTDIR/usr/lib64"
+
+%post-install

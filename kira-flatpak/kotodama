@@ -1,6 +1,6 @@
 [meta]
 name = kira-flatpak
-version = 1.2
+version = 1.3
 description = "Flatpak with the Flathub remote already added - Alpine's own package sets up the sandboxing/portal machinery but adds no app source at all, so flatpak works but has nothing to install until you add one yourself"
 license = MIT
 size = 1
@@ -13,8 +13,9 @@ build =
 # fuse-backed /run/user/$UID/doc mount every sandboxed file picker actually
 # reads/writes through) out of the base flatpak package - without it, an
 # app's Open/Save dialog runs and returns a path, but the app can't actually
-# read the file back through the sandbox
-runtime = flatpak xdg-document-portal
+# read the file back through the sandbox. flatpak-polkit is split out too: without its
+# policy file the system helper refuses every system-wide update (appstream included)
+runtime = flatpak flatpak-polkit xdg-document-portal
 
 [build]
 cflags =

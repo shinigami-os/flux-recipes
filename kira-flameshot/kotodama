@@ -12,6 +12,7 @@ sha256 = e408812d77ff1835957f85796c4cf737466bd69d
 [deps]
 build = gcc g++ libc-dev cmake ninja pkgconf git qt6-qtbase-dev qt6-qtsvg-dev qt6-qttools-dev kguiaddons-dev
 runtime = qt6-qtbase qt6-qtsvg kguiaddons
+rebuild_on = qt6-qtbase
 
 [build]
 cflags = -O2 -pipe

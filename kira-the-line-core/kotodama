@@ -13,6 +13,7 @@ sha256 =
 [deps]
 build = gcc g++ libc-dev cmake ninja pkgconf qt6-qtbase-dev qt6-qtdeclarative-dev
 runtime = qt6-qtbase qt6-qtdeclarative
+rebuild_on = qt6-qtbase qt6-qtdeclarative
 
 [build]
 cflags = -O2 -pipe

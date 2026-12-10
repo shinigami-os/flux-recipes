@@ -1,0 +1,36 @@
+[meta]
+name = kira-the-line-rinne
+version =
+description = "Rinne, an add-on of The Line: Conway's Game of Life as a living wallpaper across the screens, with its editor, its pattern catalogue and its settings page"
+license = GPL-3.0-or-later AND CC-BY-SA-3.0
+size = 1
+
+[source]
+# rolling like The Line: floats on main's latest commit, flux records the built one
+url = git+https://github.com/shinigami-os/the-line-rinne#main
+sha256 =
+
+[deps]
+build = gcc g++ libc-dev cmake ninja pkgconf qt6-qtbase-dev qt6-qtbase-private-dev qt6-qtdeclarative-dev qt6-qtshadertools-dev
+runtime = kira-the-line qt6-qtbase qt6-qtdeclarative
+# the cell texture uses Qt's RHI (semi-private API): rebuilt with each Qt
+rebuild_on = qt6-qtbase qt6-qtdeclarative
+
+[build]
+cflags = -O2 -pipe
+
+%pre-build
+
+%build
+cmake -S . -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib
+cmake --build build
+
+%post-build
+
+%install
+DESTDIR="$DESTDIR" cmake --install build
+
+%post-install

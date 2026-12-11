@@ -1,0 +1,29 @@
+# What scripts/update-recipes.py leaves alone, and how to read the tags of projects that name them oddly.
+
+# Followed and reported, never updated by itself: coupled to other packages or pinned on purpose.
+[hold]
+kira-hyprland = "pinned on purpose: 0.56 and later segfaulted here, and 0.57 needs aquamarine 0.15 or later from Alpine"
+kira-hypridle = "moves with Hyprland and Alpine's hypr libraries"
+kira-hyprlock = "moves with Hyprland and Alpine's hypr libraries"
+kira-hyprpicker = "moves with Hyprland and Alpine's hypr libraries"
+kira-hyprsunset = "moves with Hyprland and Alpine's hypr libraries"
+kira-hyprtoolkit = "moves with Hyprland and Alpine's hypr libraries"
+kira-hyprland-guiutils = "moves with Hyprland and Alpine's hypr libraries"
+kira-xdg-desktop-portal-hyprland = "moves with Hyprland and Alpine's hypr libraries"
+kira-elogind = "login sessions: update by hand together with polkit and PAM"
+kira-libevdi = "must match the evdi module carried by the Shinigami kernel"
+kira-quickshell = "built against Qt, crashed once on a newer release: update by hand"
+kira-yosys = "updated together with nextpnr, sby and yices2"
+kira-nextpnr-gowin = "updated together with yosys, sby and yices2"
+kira-symbiyosys = "updated together with yosys, nextpnr and yices2"
+kira-yices2 = "updated together with yosys, nextpnr and sby"
+kira-fht-compositor = "the two fht recipes share one tag and must move together"
+kira-fht-share-picker = "the two fht recipes share one tag and must move together"
+
+# Not followed at all.
+[skip]
+kira-ttf-material-symbols-variable = "follows the master branch of google/material-design-icons, which has no usable tags"
+
+# A tag only counts if it matches this regular expression (monorepos, prefixed tags).
+[tags]
+kira-ttf-ibm-plex-mono = '^@ibm/plex-mono@'

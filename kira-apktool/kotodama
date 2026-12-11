@@ -24,7 +24,7 @@ cflags =
 
 %install
 # a bare .jar source is copied into the build dir under its original name
-install -Dm644 apktool_3.0.3.jar "$DESTDIR/usr/share/java/apktool/apktool.jar"
+install -Dm644 apktool_*.jar "$DESTDIR/usr/share/java/apktool/apktool.jar"
 install -dm755 "$DESTDIR/usr/bin"
 cat > "$DESTDIR/usr/bin/apktool" <<'EOF'
 #!/bin/sh

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# usage: update-recipes.py report [--json] | apply <recipe>
+# usage: update-recipes.py report [--json] | apply <recipe> | cacheable <recipe>...
 # Looks at every recipe pinned to a GitHub tag or release and compares it with upstream. `apply` rewrites one recipe
 # (version, url, sha256) and prints what it did as JSON; the workflow builds it and opens the pull request.
 import hashlib
@@ -154,10 +154,22 @@ def apply(name):
                       "old_version": field(recipe["text"], "version"), "leftover_old_version": leftover}))
 
 
+def cacheable(names):
+    # only a recipe with a pinned source is built once and kept in the cache: meta and rolling recipes never are
+    for name in names:
+        recipe = ROOT / name / "kotodama"
+        if re.fullmatch(r"kira-[A-Za-z0-9+._-]+", name) and recipe.is_file():
+            text = recipe.read_text()
+            if field(text, "url") and field(text, "sha256"):
+                print(name)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] == ["report"]:
         report("--json" in args)
+    elif args[:1] == ["cacheable"]:
+        cacheable(args[1:])
     elif len(args) == 2 and args[0] == "apply":
         apply(args[1])
     else:

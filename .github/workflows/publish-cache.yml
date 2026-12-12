@@ -1,0 +1,116 @@
+name: publish-cache
+
+on:
+  push:
+    branches: [kira-only]
+    paths: ["*/kotodama"]
+  workflow_dispatch:
+    inputs:
+      recipes:
+        description: recipes to build and publish, separated by spaces (empty: the ones the last push changed)
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-cache
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/shinigami-os/kira:latest
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    outputs:
+      any: ${{ steps.build.outputs.any }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Pick the recipes
+        id: pick
+        env:
+          RECIPES: ${{ inputs.recipes }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$RECIPES" ]; then
+            names=$RECIPES
+          else
+            names=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- '*/kotodama' | cut -d/ -f1 | sort -u)
+          fi
+          names=$(python3 scripts/update-recipes.py cacheable $names | tr '\n' ' ')
+          echo "recipes to build: ${names:-none}"
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        id: build
+        if: ${{ steps.pick.outputs.names != '' }}
+        env:
+          NAMES: ${{ steps.pick.outputs.names }}
+        run: |
+          docker pull -q "$IMAGE"
+          scripts/build-for-cache.sh $NAMES
+
+      - name: Keep the new archives
+        if: ${{ always() && steps.build.outputs.any == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publish
+          path: publish/*.tar.zst
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.any == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: release
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: publish
+          path: publish
+
+      - name: Sign
+        env:
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq minisign
+          docker run --rm "$IMAGE" cat /etc/flux/flux.pub > flux.pub
+          key="$RUNNER_TEMP/minisign.key"
+          (umask 077; printf '%s\n' "$MINISIGN_KEY" > "$key")
+          for archive in publish/*.tar.zst; do
+            minisign -S -W -s "$key" -m "$archive"
+            minisign -V -p flux.pub -m "$archive"
+          done
+          rm -f "$key"
+
+      - name: Upload to the server
+        env:
+          SSH_KEY: ${{ secrets.PUBLISHER_SSH_KEY }}
+          HOST: ${{ secrets.PUBLISHER_HOST }}
+          KNOWN_HOSTS: ${{ secrets.PUBLISHER_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/publisher)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -C publish -cf - . | ssh -i ~/.ssh/publisher -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "publisher@$HOST" kira-receive
+
+      - name: Wait until the cache serves them
+        run: |
+          for archive in publish/*.tar.zst; do
+            base=$(basename "$archive")
+            for i in $(seq 1 40); do
+              if curl -sfI -o /dev/null "https://dl.kira-linux.com/cache/packages/$base" && curl -sfI -o /dev/null "https://dl.kira-linux.com/cache/packages/$base.minisig"; then
+                echo "$base is live"
+                break
+              fi
+              [ "$i" = 40 ] && { echo "$base did not reach the cache within 20 minutes"; exit 1; }
+              sleep 30
+            done
+          done

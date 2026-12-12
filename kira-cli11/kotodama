@@ -1,13 +1,13 @@
 [meta]
 name = kira-cli11
-version = 2.6.2.2
+version = 2.7.2
 description = "Header-only C++ command-line parsing library"
 license = BSD-3-Clause
 size = 1
 
 [source]
-url = git+https://github.com/CLIUtils/CLI11#v2.6.2
-sha256 = 37bb6edc5317e99af72ef48405e65d9ca5218861
+url = git+https://github.com/CLIUtils/CLI11#v2.7.2
+sha256 = cbd58a3696887b34c70949aef21a71735a0c2ad5
 
 [deps]
 build = gcc g++ libc-dev cmake ninja pkgconf

@@ -1,13 +1,13 @@
 [meta]
 name = kira-dlib
-version = 20.0.1
+version = 20.1
 description = "dlib machine learning toolkit with Python bindings (face landmarks), built for howdy - Alpine has no dlib package"
 license = BSL-1.0
 size = 60
 
 [source]
-url = git+https://github.com/davisking/dlib#v20.0.1
-sha256 = 9b09738b26276eb50cb9c3e8b7731ac68f146ed0
+url = git+https://github.com/davisking/dlib#v20.1
+sha256 = 0228e0eb2836fe34031d867d388501a1bcdda896
 
 [deps]
 build = gcc g++ make cmake python3-dev py3-setuptools py3-packaging openblas-dev libjpeg-turbo-dev libpng-dev curl

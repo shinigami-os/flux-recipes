@@ -14,10 +14,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: publish-cache
-  cancel-in-progress: false
-
 env:
   IMAGE: ghcr.io/shinigami-os/kira:latest
 

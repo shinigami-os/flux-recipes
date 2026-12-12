@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       recipes:
-        description: recipes to build and publish, separated by spaces (empty: the ones the last push changed)
+        description: "recipes to build and publish, separated by spaces; empty means the ones the last push changed"
         required: false
         default: ""
 

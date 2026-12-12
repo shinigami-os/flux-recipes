@@ -84,6 +84,7 @@ jobs:
           docker run --rm "$IMAGE" cat /etc/flux/flux.pub > flux.pub
           key="$RUNNER_TEMP/minisign.key"
           (umask 077; printf '%s\n' "$MINISIGN_KEY" > "$key")
+          head -n 1 "$key" | grep -q '^untrusted comment:' || sed -i '1i untrusted comment: minisign secret key' "$key"
           for archive in publish/*.tar.zst; do
             minisign -S -W -s "$key" -m "$archive"
             minisign -V -p flux.pub -m "$archive"

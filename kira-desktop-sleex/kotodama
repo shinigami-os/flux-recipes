@@ -1,6 +1,6 @@
 [meta]
 name = kira-desktop-sleex
-version = 1.0.33
+version = 1.0.34
 description = "Sleex desktop environment meta-package (Hyprland + quickshell)"
 license = MIT
 size = 1
@@ -29,6 +29,9 @@ launch = /usr/bin/kira-start-sleex
 description = Sleex desktop: Hyprland compositor with a quickshell bar and Material You theming
 EOF
 install -Dm755 "$FLUX_RECIPE_DIR/files/kira-start-sleex" "$DESTDIR/usr/bin/kira-start-sleex"
+# upstream opens its settings only from the dashboard and SUPER+I: an entry so the app menu has one
+install -Dm755 "$FLUX_RECIPE_DIR/files/kira-sleex-settings" "$DESTDIR/usr/bin/kira-sleex-settings"
+install -Dm644 "$FLUX_RECIPE_DIR/files/sleex-settings.desktop" "$DESTDIR/usr/share/applications/sleex-settings.desktop"
 
 # upstream's own sleex-user-config lands in /etc/skel via kira-sleex, these are the Kira-only extras
 install -dm755 "$DESTDIR/etc/skel/.config/kira-desktop"

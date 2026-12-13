@@ -35,3 +35,8 @@ echo "$pkgver-$pkgrel" > "$src/share/sleex/version"
 sed -i "s#flux list -a 2>/dev/null | grep -E '^(kira-)?sleex(-git)? '#echo sleex \$(cat /usr/share/sleex/version)#" \
     "$src/share/sleex/services/SystemInfo.qml"
 grep -q 'cat /usr/share/sleex/version' "$src/share/sleex/services/SystemInfo.qml"
+# Quickshell ignores OnlyShowIn: Sleex's search listed The Line's "Settings" and opened The Line's settings in Sleex
+grep -q 'a.id !== "the-line-settings"' "$src/share/sleex/services/AppSearch.qml" \
+    || sed -i 's#Array.from(DesktopEntries.applications.values)$#Array.from(DesktopEntries.applications.values).filter(a => a.id !== "the-line-settings")#' \
+        "$src/share/sleex/services/AppSearch.qml"
+grep -q 'a.id !== "the-line-settings"' "$src/share/sleex/services/AppSearch.qml"

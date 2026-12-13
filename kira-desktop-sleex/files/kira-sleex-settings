@@ -1,0 +1,8 @@
+#!/bin/sh
+# Sleex's settings window. Its menu entry is meant for Sleex sessions only, but Quickshell launchers (The Line's
+# included) ignore OnlyShowIn: opened from a The Line session, the settings of the desktop actually running come up.
+case ":${XDG_CURRENT_DESKTOP:-}:" in
+    *:the-line:*) [ -x /usr/share/the-line/session/the-line-settings ] && exec /usr/share/the-line/session/the-line-settings ;;
+esac
+# the single-threaded render loop, as for Sleex's shell: the threaded one crashes on Intel iGPUs
+QT_QPA_PLATFORM=wayland QSG_RENDER_LOOP=basic exec qs -p /usr/share/sleex/settings.qml

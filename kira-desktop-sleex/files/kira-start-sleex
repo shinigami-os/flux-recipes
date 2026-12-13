@@ -38,6 +38,12 @@ export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/var/run/dbus/system_bus_socket
 mkdir -p "$XDG_RUNTIME_DIR" || { echo "kira-start-sleex: failed to create XDG_RUNTIME_DIR" >&2; exit 1; }
 chmod 700 "$XDG_RUNTIME_DIR" || { echo "kira-start-sleex: failed to chmod XDG_RUNTIME_DIR" >&2; exit 1; }
 
+# a Sleex built while kira-sleex's pre-build was cut saved upstream's wallpaper folder, which Kira does not ship
+db="$HOME/.config/sleex/sleex_settings.db"
+if [ -f "$db" ] && [ ! -d /usr/share/backgrounds/sleex ] && command -v sqlite3 >/dev/null; then
+    sqlite3 "$db" "UPDATE sleex_settings SET config_json = replace(replace(config_json, '/usr/share/backgrounds/sleex/twentySix.jpg', '/usr/share/kira/wallpapers/default.png'), '/usr/share/backgrounds/sleex', '/usr/share/kira/wallpapers') WHERE config_json LIKE '%/usr/share/backgrounds/sleex%'" || true
+fi
+
 rm -f "$XDG_RUNTIME_DIR/pipewire-0.lock" \
       "$XDG_RUNTIME_DIR/pipewire-0-manager.lock" \
       "$XDG_RUNTIME_DIR/pulse/native" 2>/dev/null

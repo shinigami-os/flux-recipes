@@ -1,6 +1,6 @@
 [meta]
 name = kira-net
-version = 1.15
+version = 1.16
 description = "Networking stack: NetworkManager (internal DHCP, manages wifi+ethernet+bluetooth PAN), wpa_supplicant, bluez, libnl plus their runit services"
 license = MIT
 size = 1
@@ -26,6 +26,9 @@ cflags =
 # every device "strictly unmanaged"
 install -dm755 "$DESTDIR/etc/NetworkManager"
 install -m644 "$FLUX_RECIPE_DIR/files/NetworkManager.conf" "$DESTDIR/etc/NetworkManager/NetworkManager.conf"
+
+# polkit reads /usr/share/polkit-1/rules.d: /etc/polkit-1/rules.d can end up unreadable to polkitd here
+install -Dm644 "$FLUX_RECIPE_DIR/files/50-kira-networkmanager.rules" "$DESTDIR/usr/share/polkit-1/rules.d/50-kira-networkmanager.rules"
 
 # Alpine's networkmanager and bluez packages both target OpenRC/systemd and ship no
 # runit service at all - bluez's own D-Bus activation entry is a dead end too

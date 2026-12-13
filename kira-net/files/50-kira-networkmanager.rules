@@ -1,0 +1,9 @@
+// Kira's users are its admins (group wheel): in their own active, local session they save Wi-Fi networks for the
+// whole system without a password, as Alpine's rule allows for plugdev, a group Kira users are not in. Without it a
+// panel's "nmcli --ask" fed the Wi-Fi password to nmcli's own polkit prompt and got "insufficient privileges".
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.NetworkManager.settings.modify.system" &&
+        subject.isInGroup("wheel") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

@@ -5,11 +5,11 @@ src="$1/src"
 skel="$1/sleex-user-config/src/.config"
 
 # upstream keeps renaming its default wallpaper file, which left the background blank
-sed -i 's#/usr/share/backgrounds/sleex/twentySix\.jpg#/usr/share/kira/wallpapers/default.png#; s#/usr/share/backgrounds/sleex#/usr/share/kira/wallpapers#' \
-    "$src/share/sleex/modules/common/Config.qml" \
-    "$src/share/sleex/modules/common/Directories.qml" \
-    "$src/share/sleex/services/FirstRunExperience.qml"
-! grep -rq 'backgrounds/sleex' "$src/share/sleex/modules" "$src/share/sleex/services"
+grep -rl 'backgrounds/sleex' "$src/share/sleex/modules" "$src/share/sleex/services" | while read -r f; do
+    sed -i 's#/usr/share/backgrounds/sleex/twentySix\.jpg#/usr/share/kira/wallpapers/default.png#; s#/usr/share/backgrounds/sleex#/usr/share/kira/wallpapers#' "$f"
+done
+# "! grep" never stops a set -e script
+if grep -rq 'backgrounds/sleex' "$src/share/sleex/modules" "$src/share/sleex/services"; then exit 1; fi
 
 # BlueZ rejects every pairing without an agent, and Sleex provides none
 grep -q 'blueman-applet' "$src/etc/sleex/hyprland/execs.lua" \

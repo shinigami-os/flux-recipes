@@ -9,7 +9,7 @@ size = 1
 
 [deps]
 build =
-runtime = gcc g++ make libc-dev cmake
+runtime = gcc g++ make libc-dev cmake ninja zstd
 
 [build]
 cflags =

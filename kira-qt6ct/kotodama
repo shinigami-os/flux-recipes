@@ -1,41 +1,38 @@
 [meta]
 name = kira-qt6ct
-version = 0.11-r6
+version = 0.11.0.1
 description = "Qt6 platform theme plugin - makes QIcon::fromTheme() work without a desktop environment"
 license = BSD-2-Clause
 size = 1
 
 [source]
-# only in Alpine's testing repo (not main/community, which is all flux's own Alpine
-# resolver pulls from), so this re-packages the raw .apk directly as a kotodama source
-# rather than widening flux's resolver to trust the whole testing repo for one package.
-# pinned by sha256 since this is a real versioned release artifact, not a rolling source
-url = https://dl-cdn.alpinelinux.org/alpine/edge/testing/x86_64/qt6ct-0.11-r6.apk
-sha256 = 9434a033c0cebb51c8aa3ed6e287e8720eb1d8dbdaaa71ab1b60bf7042c4c442
+# built from upstream: Alpine only has it in edge/testing, whose old builds vanish on every rebuild,
+# and the plugin uses Qt's private API, so it must match the installed Qt exactly (rebuild_on)
+url = https://www.opencode.net/trialuser/qt6ct/-/archive/0.11/qt6ct-0.11.tar.gz
+sha256 = 32cd06cb4e801362676194ec6c3378498c81eb9484c57870fee3f7d5952ebe1f
 
 [deps]
-build =
-runtime = qt6-qtbase qt6-qtdeclarative
+build = gcc g++ libc-dev cmake ninja pkgconf qt6-qtbase-dev qt6-qtbase-private-dev qt6-qttools-dev
+runtime = qt6-qtbase
+rebuild_on = qt6-qtbase
 
 [build]
-cflags =
+cflags = -O2 -pipe -march=x86-64-v2
 
 %pre-build
 
 %build
+# Alpine's Qt6::lrelease target points to a path that does not exist
+sed -i 's|get_target_property(QT_LRELEASE_EXECUTABLE Qt6::lrelease IMPORTED_LOCATION)|set(QT_LRELEASE_EXECUTABLE /usr/lib/qt6/bin/lrelease)|' CMakeLists.txt
+cmake -S . -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 
 %post-build
 
 %install
-# an apk is a concatenation of a signature, a .PKGINFO control tarball, and the real
-# data tarball - tar's gzip reader walks concatenated members transparently, so a plain
-# tar extract already lands exactly the real usr/ tree; naming the paths explicitly
-# skips the control-tarball members (.PKGINFO etc, which live at the archive root)
-mkdir -p "$DESTDIR"
-tar -xzf qt6ct-0.11-r6.apk -C "$DESTDIR" \
-    usr/bin/qt6ct \
-    usr/lib/libqt6ct-common.so.0.11 \
-    usr/lib/qt6/plugins/styles/libqt6ct-style.so \
-    usr/lib/qt6/plugins/platformthemes/libqt6ct.so \
-    usr/share/applications/qt6ct.desktop \
-    usr/share/qt6ct
+DESTDIR="$DESTDIR" cmake --install build
+
+%post-install

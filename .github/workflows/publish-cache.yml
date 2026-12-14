@@ -4,10 +4,12 @@ on:
   push:
     branches: [kira-only]
     paths: ["*/kotodama"]
+  schedule:
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       recipes:
-        description: "recipes to build and publish, separated by spaces; empty means the ones the last push changed"
+        description: "recipes to build and publish, separated by spaces; empty means every cacheable recipe missing from the cache"
         required: false
         default: ""
 
@@ -18,11 +20,11 @@ env:
   IMAGE: ghcr.io/shinigami-os/kira:latest
 
 jobs:
-  build:
+  pick:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 10
     outputs:
-      any: ${{ steps.build.outputs.any }}
+      names: ${{ steps.pick.outputs.names }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,44 +33,85 @@ jobs:
       - name: Pick the recipes
         id: pick
         env:
+          EVENT: ${{ github.event_name }}
           RECIPES: ${{ inputs.recipes }}
           BEFORE: ${{ github.event.before }}
         run: |
-          if [ -n "$RECIPES" ]; then
-            names=$RECIPES
-          else
+          if [ "$EVENT" = push ]; then
             names=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- '*/kotodama' | cut -d/ -f1 | sort -u)
+            names=$(python3 scripts/update-recipes.py cacheable $names)
+          elif [ -n "$RECIPES" ]; then
+            names=$(python3 scripts/update-recipes.py cacheable $RECIPES)
+          else
+            python3 scripts/update-recipes.py missing | tee missing.txt
+            names=$(cut -d' ' -f1 missing.txt)
+            { echo "## Missing from the cache"; sed 's/^[^ ]* /- /' missing.txt; } >> "$GITHUB_STEP_SUMMARY"
           fi
-          names=$(python3 scripts/update-recipes.py cacheable $names | tr '\n' ' ')
-          echo "recipes to build: ${names:-none}"
-          echo "names=$names" >> "$GITHUB_OUTPUT"
+          echo "recipes to build: $(echo $names)"
+          echo "names=$(printf '%s\n' $names | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: pick
+    if: ${{ needs.pick.outputs.names != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        name: ${{ fromJSON(needs.pick.outputs.names) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build
-        id: build
-        if: ${{ steps.pick.outputs.names != '' }}
         env:
-          NAMES: ${{ steps.pick.outputs.names }}
+          NAME: ${{ matrix.name }}
         run: |
           docker pull -q "$IMAGE"
-          scripts/build-for-cache.sh $NAMES
+          scripts/build-for-cache.sh "$NAME"
 
-      - name: Keep the new archives
-        if: ${{ always() && steps.build.outputs.any == 'true' }}
+      - name: Keep the new archive
+        if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: publish
+          name: publish-${{ matrix.name }}
           path: publish/*.tar.zst
+          if-no-files-found: ignore
+
+  collect:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      any: ${{ steps.any.outputs.any }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          pattern: publish-*
+          merge-multiple: true
+          path: publish
+
+      - name: Anything new
+        id: any
+        run: |
+          ls publish/*.tar.zst 2> /dev/null || true
+          if ls publish/*.tar.zst > /dev/null 2>&1; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
 
   publish:
-    needs: build
-    if: ${{ !cancelled() && needs.build.outputs.any == 'true' }}
+    needs: collect
+    if: ${{ !cancelled() && needs.collect.outputs.any == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: release
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: publish
+          pattern: publish-*
+          merge-multiple: true
           path: publish
 
       - name: Sign
@@ -109,7 +152,12 @@ jobs:
           install -d -m 700 ~/.ssh
           (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/publisher)
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          tar -C publish -cf - . | ssh -i ~/.ssh/publisher -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "publisher@$HOST" kira-receive
+          cd publish
+          failed=0
+          for archive in *.tar.zst; do
+            tar -cf - "$archive" "$archive.minisig" | ssh -i ~/.ssh/publisher -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "publisher@$HOST" kira-receive || failed=1
+          done
+          exit $failed
 
       - name: Wait until the cache serves them
         run: |

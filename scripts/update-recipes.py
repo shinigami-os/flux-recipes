@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-# usage: update-recipes.py report [--json] | apply <recipe> | cacheable <recipe>...
+# usage: update-recipes.py report [--json] | apply <recipe> | cacheable <recipe>... | missing
 # Looks at every recipe pinned to a GitHub tag or release and compares it with upstream. `apply` rewrites one recipe
-# (version, url, sha256) and prints what it did as JSON; the workflow builds it and opens the pull request.
+# (version, url, sha256) and prints what it did as JSON; the workflow builds it and opens the pull request. `missing` lists
+# the cacheable recipes whose archive, under the name a machine would look for, is not in the package cache.
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
 import tomllib
 import urllib.error
 import urllib.parse
@@ -15,6 +18,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+CACHE_INDEX = "https://dl.kira-linux.com/cache/meta/index.json"
 PRERELEASE = re.compile(r"(?i)(^|[^a-z])(rc|beta|alpha|dev|pre|nightly|snapshot)([^a-z]|$)")
 GIT_URL = re.compile(r"^git\+https://github\.com/([^/]+/[^#]+?)(?:\.git)?#(.+)$")
 DOWNLOAD_URL = re.compile(r"^https://github\.com/([^/]+/[^/]+)/releases/download/(.+)/[^/]+$")
@@ -154,14 +158,55 @@ def apply(name):
                       "old_version": field(recipe["text"], "version"), "leftover_old_version": leftover}))
 
 
-def cacheable(names):
+def is_cacheable(name):
     # only a recipe with a pinned source is built once and kept in the cache: meta and rolling recipes never are
+    recipe = ROOT / name / "kotodama"
+    if not re.fullmatch(r"kira-[A-Za-z0-9+._-]+", name) or not recipe.is_file():
+        return False
+    text = recipe.read_text()
+    return bool(field(text, "url") and field(text, "sha256"))
+
+
+def cacheable(names):
     for name in names:
-        recipe = ROOT / name / "kotodama"
-        if re.fullmatch(r"kira-[A-Za-z0-9+._-]+", name) and recipe.is_file():
-            text = recipe.read_text()
-            if field(text, "url") and field(text, "sha256"):
-                print(name)
+        if is_cacheable(name):
+            print(name)
+
+
+def alpine_versions(names):
+    found = {}
+    for repo in ("main", "community") if names else ():
+        url = f"https://dl-cdn.alpinelinux.org/alpine/edge/{repo}/x86_64/APKINDEX.tar.gz"
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "kira-recipe-updater"}), timeout=60) as response:
+            with tarfile.open(fileobj=io.BytesIO(response.read()), mode="r:gz") as archive:
+                index = archive.extractfile("APKINDEX").read().decode()
+        for block in index.split("\n\n"):
+            entry = dict(line.split(":", 1) for line in block.splitlines() if line[1:2] == ":")
+            if entry.get("P") in names and entry["P"] not in found:
+                found[entry["P"]] = entry["V"]
+    return found
+
+
+def cache_key(name, text, alpine):
+    # the same name flux_recipe_cache_key gives: sha256 of "cflags" or "cflags|pkg=ver ...", first 6 hex digits
+    flags = re.search(r"^cflags[ \t]*=[ \t]*(.*?)[ \t]*$", text, re.M)
+    flags = flags[1] if flags else ""
+    stamp = " ".join(f"{dep}={alpine.get(dep, '')}" for dep in field(text, "rebuild_on").split())
+    if stamp:
+        flags += "|" + stamp
+    return f"{name}_{field(text, 'version')}-{hashlib.sha256(flags.encode()).hexdigest()[:6]}.tar.zst"
+
+
+def missing():
+    with urllib.request.urlopen(urllib.request.Request(CACHE_INDEX, headers={"User-Agent": "kira-recipe-updater"}), timeout=60) as response:
+        published = {entry["filename"] for entry in json.load(response)}
+    names = [p.parent.name for p in sorted(ROOT.glob("*/kotodama")) if is_cacheable(p.parent.name)]
+    texts = {name: (ROOT / name / "kotodama").read_text() for name in names}
+    alpine = alpine_versions({dep for text in texts.values() for dep in field(text, "rebuild_on").split()})
+    for name in names:
+        archive = cache_key(name, texts[name], alpine)
+        if archive not in published:
+            print(f"{name} {archive}")
 
 
 if __name__ == "__main__":
@@ -170,6 +215,8 @@ if __name__ == "__main__":
         report("--json" in args)
     elif args[:1] == ["cacheable"]:
         cacheable(args[1:])
+    elif args == ["missing"]:
+        missing()
     elif len(args) == 2 and args[0] == "apply":
         apply(args[1])
     else:

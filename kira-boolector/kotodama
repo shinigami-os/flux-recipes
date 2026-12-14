@@ -10,7 +10,7 @@ url = git+https://github.com/Boolector/boolector#3.2.4
 sha256 = 393cdfba3735d334bb4e6525500b8a0280dd41e6
 
 [deps]
-build = gcc g++ libc-dev cmake ninja make pkgconf python3 git curl tar gzip
+build = gcc g++ libc-dev cmake ninja make pkgconf python3 git curl tar gzip bash
 runtime = libstdc++
 
 [build]

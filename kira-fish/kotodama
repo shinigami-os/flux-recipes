@@ -1,0 +1,29 @@
+[meta]
+name = kira-fish
+version = 1.0
+description = "fish for Kira: the shell, with Kira's environment, aliases and auto-venv hook (conf.d)"
+license = MIT
+size = 1
+
+[source]
+
+[deps]
+build =
+runtime = fish
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+install -Dm644 "$FLUX_RECIPE_DIR/files/kira.fish" "$DESTDIR/etc/fish/conf.d/kira.fish"
+install -Dm644 "$FLUX_RECIPE_DIR/files/kira-autovenv.fish" "$DESTDIR/etc/fish/conf.d/kira-autovenv.fish"
+
+%post-install
+# Alpine's own post-install (add-shell) asks first and can be declined: chsh refuses a shell missing here
+grep -qx /usr/bin/fish /etc/shells || echo /usr/bin/fish >> /etc/shells

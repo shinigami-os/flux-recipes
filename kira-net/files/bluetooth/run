@@ -4,4 +4,5 @@ while [ ! -S /var/run/dbus/system_bus_socket ] && [ $i -lt 15 ]; do
     sleep 1
     i=$((i + 1))
 done
-exec /usr/lib/bluetooth/bluetoothd -n
+# bluetoothd -n logs on stderr: send it to svlogd with stdout
+exec /usr/lib/bluetooth/bluetoothd -n 2>&1

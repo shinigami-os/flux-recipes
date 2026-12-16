@@ -1,6 +1,6 @@
 [meta]
 name = kira-net
-version = 1.16
+version = 1.17
 description = "Networking stack: NetworkManager (internal DHCP, manages wifi+ethernet+bluetooth PAN), wpa_supplicant, bluez, libnl plus their runit services"
 license = MIT
 size = 1

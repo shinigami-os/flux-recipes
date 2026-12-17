@@ -1,0 +1,36 @@
+[meta]
+name = kira-power-profiles
+version = 1.0
+description = "Power modes (power saver, balanced, performance): power-profiles-daemon with its runit service, and on Clevo laptops the firmware's own profile following the mode"
+license = MIT
+size = 1
+
+[source]
+
+[deps]
+build =
+runtime = power-profiles-daemon python3
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+# Alpine's package is D-Bus-activated as root, which Alpine's dbus cannot do (no launch helper, see kira-upower)
+install -dm755 "$DESTDIR/etc/sv/power-profiles-daemon/log" "$DESTDIR/etc/sv/kira-power-clevo/log" "$DESTDIR/usr/libexec"
+install -m755 "$FLUX_RECIPE_DIR/files/power-profiles-daemon/run" "$DESTDIR/etc/sv/power-profiles-daemon/run"
+install -m755 "$FLUX_RECIPE_DIR/files/power-profiles-daemon/log/run" "$DESTDIR/etc/sv/power-profiles-daemon/log/run"
+install -m755 "$FLUX_RECIPE_DIR/files/kira-power-clevo/run" "$DESTDIR/etc/sv/kira-power-clevo/run"
+install -m755 "$FLUX_RECIPE_DIR/files/kira-power-clevo/log/run" "$DESTDIR/etc/sv/kira-power-clevo/log/run"
+install -m755 "$FLUX_RECIPE_DIR/files/kira-power-clevo.py" "$DESTDIR/usr/libexec/kira-power-clevo"
+
+%post-install
+for svc in power-profiles-daemon kira-power-clevo; do
+    rm -f /etc/sv/$svc/down
+    sv up /etc/sv/$svc 2>/dev/null || true
+done

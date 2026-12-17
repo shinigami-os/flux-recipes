@@ -1,0 +1,8 @@
+#!/bin/sh
+# Only Clevo laptops (tuxedo-drivers' clevo modules loaded) have the firmware profile: elsewhere this service stops
+# for good (runsv would restart a script that just exits, and a down file alone is only read at boot)
+if [ ! -e /dev/tuxedo_io ] || { [ ! -d /sys/module/clevo_wmi ] && [ ! -d /sys/module/clevo_acpi ]; }; then
+    touch /etc/sv/kira-power-clevo/down
+    exec sv d /etc/sv/kira-power-clevo
+fi
+exec /usr/libexec/kira-power-clevo 2>&1

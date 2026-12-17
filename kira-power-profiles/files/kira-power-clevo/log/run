@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p /var/log/kira-power-clevo
+exec svlogd -tt /var/log/kira-power-clevo

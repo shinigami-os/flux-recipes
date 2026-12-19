@@ -1,6 +1,6 @@
 [meta]
 name = kira-devkit-libvirt
-version = 1.0
+version = 1.1
 description = "Virtual machines: virt-manager, libvirt and QEMU/KVM, plus the runit services Alpine's own packages never ship (they only come as OpenRC scripts)"
 license = MIT
 category = virtualization
@@ -11,8 +11,11 @@ url =
 sha256 =
 
 [deps]
+# QEMU's devices and backends are each their own Alpine module package and flux runs no install_if:
+# virtio-gpu alone has no PCI/VGA frontend ("lacks any suitable 'virtio' video device frontend"), and a
+# default virt-manager VM also wants the spice audio backend.
 build =
-runtime = virt-manager virt-install virt-viewer libvirt libvirt-daemon libvirt-client libvirt-qemu qemu-system-x86_64 qemu-img qemu-hw-display-virtio-gpu qemu-hw-display-qxl qemu-hw-usb-host qemu-hw-usb-redirect qemu-ui-spice-core qemu-ui-opengl qemu-chardev-spice swtpm dnsmasq iptables nftables passt kira-session-bus
+runtime = virt-manager virt-install virt-viewer libvirt libvirt-daemon libvirt-client libvirt-qemu qemu-system-x86_64 qemu-img qemu-hw-display-virtio-gpu qemu-hw-display-virtio-gpu-pci qemu-hw-display-virtio-vga qemu-hw-display-virtio-gpu-gl qemu-hw-display-virtio-gpu-pci-gl qemu-hw-display-virtio-vga-gl qemu-audio-spice qemu-hw-display-qxl qemu-hw-usb-host qemu-hw-usb-redirect qemu-ui-spice-core qemu-ui-opengl qemu-chardev-spice swtpm dnsmasq iptables nftables passt kira-session-bus
 
 [build]
 cflags =

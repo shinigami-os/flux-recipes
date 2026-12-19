@@ -1,6 +1,6 @@
 [meta]
 name = kira-devkit-libvirt
-version = 1.1
+version = 1.2
 description = "Virtual machines: virt-manager, libvirt and QEMU/KVM, plus the runit services Alpine's own packages never ship (they only come as OpenRC scripts)"
 license = MIT
 category = virtualization
@@ -45,4 +45,8 @@ if [ -n "$real_user" ]; then
     addgroup "$real_user" libvirt 2>/dev/null || true
     addgroup "$real_user" kvm 2>/dev/null || true
 fi
+# libvirt keeps its probe of QEMU's devices until the mtime of /usr/lib/qemu changes, and flux gives that
+# directory the package's mtime back: without this, modules added after the first probe stay unknown and
+# new VMs get virtio-gpu-pci (no VGA, blank until the guest's driver loads) instead of virtio-vga
+touch /usr/lib/qemu
 sv up /etc/sv/virtlogd /etc/sv/virtlockd /etc/sv/libvirtd 2>/dev/null || true

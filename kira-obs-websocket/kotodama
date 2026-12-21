@@ -1,0 +1,62 @@
+[meta]
+name = kira-obs-websocket
+version = 5.7.6
+description = "obs-websocket v5 plugin for OBS Studio 33.0.3 (Tools > WebSocket Server Settings): Alpine builds OBS without it"
+license = GPL-2.0-or-later
+size = 3
+
+[source]
+url = git+https://github.com/obsproject/obs-websocket#5.7.6
+sha256 = e28f84975984340e84fc4879cfc05741cc0afde1
+
+[deps]
+build = gcc g++ libc-dev cmake ninja pkgconf git curl tar gzip obs-studio-dev qt6-qtbase-dev qt6-qtsvg-dev nlohmann-json
+runtime = obs-studio qt6-qtbase qt6-qtsvg
+rebuild_on = obs-studio
+
+[build]
+cflags = -O2 -pipe -march=x86-64-v2
+
+%pre-build
+# 5.7.6 is the plugins/obs-websocket submodule of obs-studio 33.0.3. flux ignores the
+# obs-studio=<ver> constraint of obs-studio-dev, so check that headers and the installed
+# OBS both match. On an OBS upgrade: take the submodule commit of the new tag, bump here.
+obs=33.0.3
+dev=$(pkgconf --modversion libobs)
+run=$(sed -n 's/^version = //p' /var/lib/flux/installed/obs-studio/info)
+if [ "$dev" != "$obs" ] || [ "${run%-r*}" != "$obs" ]; then
+    echo "kira-obs-websocket is pinned to OBS $obs, found headers $dev and obs-studio $run" >&2
+    exit 1
+fi
+
+# Alpine has no websocketpp, and its asio (1.36) dropped the io_service API websocketpp
+# 0.8.2 uses; its qrcodegen is the C library only. Same versions as OBS's own deps.
+mkdir -p vendor
+fetch() {
+    curl -fsSL -o "vendor/$1.tar.gz" "$2"
+    echo "$3  vendor/$1.tar.gz" | sha256sum -c -
+    mkdir -p "vendor/$1"
+    tar -xzf "vendor/$1.tar.gz" -C "vendor/$1" --strip-components=1
+}
+fetch websocketpp https://github.com/zaphoyd/websocketpp/archive/refs/tags/0.8.2.tar.gz \
+    6ce889d85ecdc2d8fa07408d6787e7352510750daa66b5ad44aacb47bea76755
+fetch asio https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-32-0.tar.gz \
+    f1b94b80eeb00bb63a3c8cef5047d4e409df4d8a3fe502305976965827d95672
+fetch qrcodegen https://github.com/nayuki/QR-Code-generator/archive/refs/tags/v1.8.0.tar.gz \
+    2ec0a4d33d6f521c942eeaf473d42d5fe139abcfa57d2beffe10c5cf7d34ae60
+
+mkdir -p kira
+cp "$FLUX_RECIPE_DIR/files/CMakeLists.txt" kira/
+
+%build
+cmake -S kira -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+
+%post-build
+
+%install
+DESTDIR="$DESTDIR" cmake --install build
+
+%post-install

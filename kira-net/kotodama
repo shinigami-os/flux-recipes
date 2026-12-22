@@ -1,6 +1,6 @@
 [meta]
 name = kira-net
-version = 1.18
+version = 1.19
 description = "Networking stack: NetworkManager (internal DHCP, manages wifi+ethernet+bluetooth PAN), wpa_supplicant, bluez, libnl plus their runit services"
 license = MIT
 size = 1
@@ -79,5 +79,7 @@ for svc in wpa_supplicant networkmanager bluetooth bluetooth-power; do
     rm -f /etc/sv/$svc/down
     sv up /etc/sv/$svc 2>/dev/null || true
 done
-# not sshd's: that one means the user turned the remote login off (Settings > Network)
+# the remote login is off until the user turns it on (Settings > Network, or rm the down file and sv up sshd). A service that runit
+# never ran means a first install: on an upgrade it stays as the user has it
+[ -d /etc/sv/sshd/supervise ] || touch /etc/sv/sshd/down
 [ -e /etc/sv/sshd/down ] || sv up /etc/sv/sshd 2>/dev/null || true

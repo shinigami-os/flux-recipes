@@ -1,0 +1,3 @@
+# the drive's eject button: the disc is unmounted, then ejected by 60-cdrom_id.rules. systemd does this elsewhere; without it the
+# old disc stays mounted and the next one never shows
+ACTION=="change", SUBSYSTEM=="block", KERNEL=="sr*", ENV{DISK_EJECT_REQUEST}=="?*", RUN+="/bin/umount $devnode"

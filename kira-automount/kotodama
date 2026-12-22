@@ -1,7 +1,7 @@
 [meta]
 name = kira-automount
-version = 1.1
-description = "USB sticks and cards mount by themselves in a desktop session (udisks2 and udiskie), under /run/media/<user>"
+version = 1.2
+description = "USB sticks, cards and CDs mount by themselves in a desktop session (udisks2 and udiskie), under /run/media/<user>"
 license = MIT
 size = 1
 
@@ -21,10 +21,11 @@ cflags =
 %post-build
 
 %install
+install -Dm644 "$FLUX_RECIPE_DIR/files/59-kira-cdrom-eject.rules" "$DESTDIR/usr/lib/udev/rules.d/59-kira-cdrom-eject.rules"
 install -Dm644 "$FLUX_RECIPE_DIR/files/62-kira-automount.rules" "$DESTDIR/usr/lib/udev/rules.d/62-kira-automount.rules"
 install -Dm644 "$FLUX_RECIPE_DIR/files/81-kira-automount-removable.rules" "$DESTDIR/usr/lib/udev/rules.d/81-kira-automount-removable.rules"
 
 %post-install
-# sticks already plugged in are read again with the new rule
+# sticks and drives already plugged in are read again with the new rule
 udevadm control --reload 2>/dev/null || true
 udevadm trigger --action=change --subsystem-match=block 2>/dev/null || true

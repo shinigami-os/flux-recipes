@@ -1,0 +1,57 @@
+# Kira's firewall: what the computer asks for comes in, what others start does not. Everything going out is allowed.
+# Only this table is touched, so Docker's, libvirt's and NetworkManager's own rules stay as they are.
+# Open a port of your own in /etc/kira-firewall.d (see the README there), not here.
+
+# created, then dropped and created again: loading this twice changes nothing
+table inet kira_firewall
+delete table inet kira_firewall
+
+table inet kira_firewall {
+    set ssh_ports {
+        type inet_service
+        elements = { 22 }
+    }
+
+    # the ports that asked the whole network a question (which printer, TV or speaker is there): the answers come from
+    # each device's own address, which connection tracking does not recognise
+    set asked {
+        type inet_service
+        flags dynamic, timeout
+        timeout 10s
+    }
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        ct state { established, related } accept
+        ct state invalid drop
+        iif lo accept
+
+        # containers and virtual machines on this computer
+        iifname { "docker*", "br-*", "podman*", "virbr*", "lxcbr*", "waydroid*" } accept
+
+        meta l4proto { icmp, ipv6-icmp, igmp } accept
+
+        # addresses given by the network, and by this computer when it shares its connection
+        udp sport 67 udp dport 68 accept
+        ip6 saddr fe80::/10 udp dport 546 accept
+        udp dport 67 accept
+        ip saddr 10.42.0.0/16 meta l4proto { tcp, udp } th dport 53 accept
+
+        # devices announcing themselves (printers, speakers, casting)
+        udp dport 5353 accept
+        udp sport { 1900, 5353 } udp dport @asked accept
+
+        tcp dport @ssh_ports accept
+
+        jump user
+    }
+
+    chain user {
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+        ip daddr { 224.0.0.251, 239.255.255.250 } udp dport { 1900, 5353 } update @asked { udp sport }
+    }
+}

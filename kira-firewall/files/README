@@ -1,0 +1,8 @@
+Files ending in .nft here are added to Kira's firewall. To let others reach something that runs on this computer, name
+its port in one of them, for example web.nft:
+
+    add rule inet kira_firewall user tcp dport 8080 accept
+    add rule inet kira_firewall user ip saddr 192.168.1.0/24 tcp dport 3000-3010 accept
+
+Then run: sudo sv restart firewall
+See what is loaded with: sudo nft list table inet kira_firewall

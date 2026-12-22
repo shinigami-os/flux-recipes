@@ -1,0 +1,29 @@
+[meta]
+name = kira-earlyoom
+version = 1.0
+description = "Closes the biggest app when memory runs out, before the whole computer freezes: earlyoom and its runit service"
+license = MIT
+size = 1
+
+[source]
+
+[deps]
+build =
+runtime = earlyoom libnotify
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+install -Dm755 "$FLUX_RECIPE_DIR/files/earlyoom/run" "$DESTDIR/etc/sv/earlyoom/run"
+install -Dm755 "$FLUX_RECIPE_DIR/files/earlyoom/log/run" "$DESTDIR/etc/sv/earlyoom/log/run"
+install -Dm755 "$FLUX_RECIPE_DIR/files/notify" "$DESTDIR/usr/libexec/kira-earlyoom-notify"
+
+%post-install
+[ -e /etc/sv/earlyoom/down ] || sv restart /etc/sv/earlyoom 2>/dev/null || true

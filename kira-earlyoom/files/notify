@@ -1,0 +1,8 @@
+#!/bin/sh
+# earlyoom runs this as root after it closed something. The name is the program's own choice: text, never markup or options
+name=$(printf %s "$EARLYOOM_NAME" | tr -cd 'A-Za-z0-9 ._+-')
+bus=/run/user/$EARLYOOM_UID/bus
+[ -S "$bus" ] || exit 0
+gid=$(stat -c %g "/run/user/$EARLYOOM_UID")
+DBUS_SESSION_BUS_ADDRESS=unix:path=$bus exec chpst -u ":$EARLYOOM_UID:$gid" \
+    notify-send -a "Kira Linux" -u critical -- "Memory was full" "${name:-An app} was using the most and was closed, so the computer did not freeze."

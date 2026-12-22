@@ -1,0 +1,9 @@
+#!/bin/sh
+exec 2>&1
+# 5 % of the memory, at most 1 GB: earlyoom refuses a limit above what the computer has, so it is only given where it matters
+[ "$(awk '/^MemTotal/ { print $2 }' /proc/meminfo)" -gt 20971520 ] && most="-M 1048576" || most=""
+# acts when both the memory and the swap (10 %) are nearly used up. Never on what the session stands on: losing it closes
+# every app at once
+# shellcheck disable=SC2086 # two words or none
+exec earlyoom -r 0 -p -m 5 $most -s 10 -N /usr/libexec/kira-earlyoom-notify \
+    --avoid '^(Hyprland|start-hyprland|Xwayland|qs|greetd|elogind|elogind-daemon|dbus-daemon|pipewire|pipewire-pulse|wireplumber|NetworkManager|polkitd|runsvdir|runsv|sshd|udevd|flux)$'

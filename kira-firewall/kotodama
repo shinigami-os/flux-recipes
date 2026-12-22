@@ -1,0 +1,31 @@
+[meta]
+name = kira-firewall
+version = 1.0
+description = "Closes the computer to connections from the network: nftables rules and their runit service"
+license = MIT
+size = 1
+
+[source]
+
+[deps]
+build =
+runtime = nftables
+
+[build]
+cflags =
+
+%pre-build
+
+%build
+
+%post-build
+
+%install
+install -Dm755 "$FLUX_RECIPE_DIR/files/firewall/run" "$DESTDIR/etc/sv/firewall/run"
+install -Dm755 "$FLUX_RECIPE_DIR/files/firewall/finish" "$DESTDIR/etc/sv/firewall/finish"
+install -Dm644 "$FLUX_RECIPE_DIR/files/rules.nft" "$DESTDIR/usr/share/kira-firewall/rules.nft"
+install -Dm644 "$FLUX_RECIPE_DIR/files/README" "$DESTDIR/etc/kira-firewall.d/README"
+
+%post-install
+# a down file is the user's: the firewall was turned off in Settings
+[ -e /etc/sv/firewall/down ] || sv restart /etc/sv/firewall 2>/dev/null || true

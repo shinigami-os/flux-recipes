@@ -12,7 +12,7 @@ sha256 =
 
 [deps]
 build = python3 py3-pillow coreutils
-runtime = kira-the-line-ui kira-the-line-core kira-power-profiles xdg-user-dirs py3-opencv kira-greetd kira-xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xwayland mesa mesa-egl mesa-gl mesa-gles mesa-dri-gallium mesa-vulkan-intel intel-media-driver libva-utils mesa-vulkan-nouveau mesa-vulkan-ati kira-hyprland kira-hyprland-guiutils kira-quickshell kira-hyprsunset kira-hypridle kira-hyprlock kira-cliphist kira-cava kira-matugen kira-qt6ct kira-upower kira-ttf-ibm-plex-mono dbus pipewire pipewire-pulse pipewire-spa-bluez wireplumber networkmanager networkmanager-cli bluez polkit-elogind grim slurp wl-clipboard foot python3 py3-pillow jq brightnessctl brightnessctl-udev playerctl qalc mpv libnotify kvantum adw-gtk3 font-raleway qt6-qtbase qt6-qtdeclarative qt6-qtwayland qt6-qtmultimedia qt6-qtsvg qt6-qt5compat kira-voxel
+runtime = kira-the-line-ui kira-the-line-core kira-power-profiles xdg-user-dirs py3-opencv kira-greetd kira-xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xwayland mesa mesa-egl mesa-gl mesa-gles mesa-dri-gallium mesa-vulkan-intel intel-media-driver libva-utils mesa-vulkan-nouveau mesa-vulkan-ati kira-hyprland kira-hyprland-guiutils kira-quickshell kira-hyprsunset kira-hypridle kira-hyprlock kira-cliphist kira-cava kira-matugen kira-qt6ct kira-upower kira-ttf-ibm-plex-mono dbus pipewire pipewire-pulse pipewire-spa-bluez wireplumber networkmanager networkmanager-cli bluez polkit-elogind grim slurp wl-clipboard foot python3 py3-pillow jq brightnessctl brightnessctl-udev ddcutil playerctl qalc mpv libnotify kvantum adw-gtk3 font-raleway qt6-qtbase qt6-qtdeclarative qt6-qtwayland qt6-qtmultimedia qt6-qtsvg qt6-qt5compat kira-voxel
 optional = kira-the-line-rinne kira-kagemusha kira-hyprpicker kira-flameshot wf-recorder tesseract-ocr tesseract-ocr-data-eng yazi kira-howdy fprintd
 
 [build]
@@ -26,7 +26,10 @@ cflags =
 
 %install
 DESTDIR="$DESTDIR" ./install.sh
+# ddcutil sets the brightness of external monitors as the user: by group, like the backlight
+install -Dm644 "$FLUX_RECIPE_DIR/files/60-the-line-i2c.rules" "$DESTDIR/usr/lib/udev/rules.d/60-the-line-i2c.rules"
 
 %post-install
+udevadm control --reload 2>/dev/null && udevadm trigger --subsystem-match=i2c-dev 2>/dev/null || true
 gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 update-desktop-database -q /usr/share/applications 2>/dev/null || true

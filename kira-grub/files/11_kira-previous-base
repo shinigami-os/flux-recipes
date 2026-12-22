@@ -1,0 +1,33 @@
+#!/bin/sh
+# an entry that brings back the base the last 'flux sys upgrade base' replaced, for a base that no longer starts. kira-base's
+# initramfs does the work, from 26.12-6 on; the kept one goes first, in case the installed one is what is broken
+set -e
+. /usr/share/grub/grub-mkconfig_lib
+
+kept=/var/lib/flux/base-previous
+version() { sed -n 's/^KIRA_BASE_VERSION=//p' "$1/etc/kira-release" 2>/dev/null || true; }
+can_restore() { [ -n "$1" ] && [ "$(printf '26.12-6\n%s\n' "$1" | sort -V | head -n 1)" = 26.12-6 ]; }
+
+old=$(version "$kept")
+[ -n "$old" ] && [ "$GRUB_DEVICE" = "$GRUB_DEVICE_BOOT" ] || exit 0
+
+for dir in "$kept/boot" /boot; do
+    [ "$dir" = /boot ] && by=$(version "") || by=$old
+    can_restore "$by" || continue
+    for initrd in $(ls "$dir"/initrd.img-* 2>/dev/null | sort -rV); do
+        kernel=/boot/vmlinuz-${initrd##*/initrd.img-}
+        [ -f "$kernel" ] && break 2
+    done
+done
+[ -f "$kernel" ] || exit 0
+
+cat << ENTRY
+menuentry 'Kira Linux, previous base ($old)' --class kira --class gnu-linux --class os \$menuentry_id_option 'kira-previous-base' {
+	load_video
+	set gfxpayload=$GRUB_GFXPAYLOAD_LINUX
+	insmod gzio
+$(prepare_grub_to_access_device "$GRUB_DEVICE" | grub_add_tab)
+	linux	$(make_system_path_relative_to_its_root "$kernel") root=UUID=$GRUB_DEVICE_UUID ro $GRUB_CMDLINE_LINUX $GRUB_CMDLINE_LINUX_DEFAULT kira.base=previous
+	initrd	$(make_system_path_relative_to_its_root "$initrd")
+}
+ENTRY

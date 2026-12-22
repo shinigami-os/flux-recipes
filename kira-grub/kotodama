@@ -1,6 +1,6 @@
 [meta]
 name = kira-grub
-version = 1.4
+version = 1.5
 description = "Kira's GRUB defaults: other systems found by os-prober, a graphical menu and Kira's theme (drawn like The Line)"
 license = MIT
 size = 1
@@ -26,6 +26,7 @@ install -Dm644 "$FLUX_RECIPE_DIR/files/10-kira.cfg" "$DESTDIR/etc/default/grub.d
 # Source and build script: github.com/shinigami-os/kira-grub-theme
 install -Dm644 "$FLUX_RECIPE_DIR/files/61-kira-blkid.rules" "$DESTDIR/etc/udev/rules.d/61-kira-blkid.rules"
 install -Dm755 "$FLUX_RECIPE_DIR/files/90_kira-power" "$DESTDIR/etc/grub.d/90_kira-power"
+install -Dm755 "$FLUX_RECIPE_DIR/files/11_kira-previous-base" "$DESTDIR/etc/grub.d/11_kira-previous-base"
 install -d "$DESTDIR/usr/share/kira-grub/themes/kira"
 for f in "$FLUX_RECIPE_DIR"/files/theme/*; do
     install -m644 "$f" "$DESTDIR/usr/share/kira-grub/themes/kira/"

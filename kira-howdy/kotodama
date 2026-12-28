@@ -29,7 +29,7 @@ cflags = -O2 -pipe -march=x86-64-v2
 fetch_model() {
     name="$1"
     sha="$2"
-    curl -sL -o "$name.bz2" "https://github.com/davisking/dlib-models/raw/master/$name.bz2"
+    curl --retry 3 --retry-all-errors -sL -o "$name.bz2" "https://github.com/davisking/dlib-models/raw/master/$name.bz2"
     echo "$sha  $name.bz2" | sha256sum -c -
     bunzip2 -f "$name.bz2"
 }

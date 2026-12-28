@@ -17,15 +17,15 @@ cflags =
 %pre-build
 
 %build
-curl -fsSL -o autosuggestions.tar.gz https://github.com/zsh-users/zsh-autosuggestions/archive/refs/tags/v0.7.1.tar.gz
+curl --retry 3 --retry-all-errors -fsSL -o autosuggestions.tar.gz https://github.com/zsh-users/zsh-autosuggestions/archive/refs/tags/v0.7.1.tar.gz
 tar xzf autosuggestions.tar.gz
 mv zsh-autosuggestions-0.7.1 zsh-autosuggestions
 
-curl -fsSL -o syntax-highlighting.tar.gz https://github.com/zsh-users/zsh-syntax-highlighting/archive/refs/tags/0.8.0.tar.gz
+curl --retry 3 --retry-all-errors -fsSL -o syntax-highlighting.tar.gz https://github.com/zsh-users/zsh-syntax-highlighting/archive/refs/tags/0.8.0.tar.gz
 tar xzf syntax-highlighting.tar.gz
 mv zsh-syntax-highlighting-0.8.0 zsh-syntax-highlighting
 
-curl -fsSL -o powerlevel10k.tar.gz https://github.com/romkatv/powerlevel10k/archive/refs/tags/v1.20.0.tar.gz
+curl --retry 3 --retry-all-errors -fsSL -o powerlevel10k.tar.gz https://github.com/romkatv/powerlevel10k/archive/refs/tags/v1.20.0.tar.gz
 tar xzf powerlevel10k.tar.gz
 mv powerlevel10k-1.20.0 powerlevel10k
 
@@ -34,14 +34,14 @@ mv powerlevel10k-1.20.0 powerlevel10k
 # download this same file itself on the user's first shell startup - doing it
 # here means no network dependency (or gcc, for a from-source fallback) on
 # the target machine at all, ever
-curl -fsSL -o gitstatusd.tar.gz https://github.com/romkatv/gitstatus/releases/download/v1.5.4/gitstatusd-linux-x86_64.tar.gz
+curl --retry 3 --retry-all-errors -fsSL -o gitstatusd.tar.gz https://github.com/romkatv/gitstatus/releases/download/v1.5.4/gitstatusd-linux-x86_64.tar.gz
 mkdir -p powerlevel10k/gitstatus/usrbin
 tar xzf gitstatusd.tar.gz -C powerlevel10k/gitstatus/usrbin
 chmod +x powerlevel10k/gitstatus/usrbin/gitstatusd-linux-x86_64
 mv powerlevel10k/gitstatus/usrbin/gitstatusd-linux-x86_64 powerlevel10k/gitstatus/usrbin/gitstatusd
 
 mkdir -p git
-curl -fsSL -o git/git.plugin.zsh https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/plugins/git/git.plugin.zsh
+curl --retry 3 --retry-all-errors -fsSL -o git/git.plugin.zsh https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/plugins/git/git.plugin.zsh
 
 %post-build
 

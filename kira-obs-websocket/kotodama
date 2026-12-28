@@ -33,7 +33,7 @@ fi
 # 0.8.2 uses; its qrcodegen is the C library only. Same versions as OBS's own deps.
 mkdir -p vendor
 fetch() {
-    curl -fsSL -o "vendor/$1.tar.gz" "$2"
+    curl --retry 3 --retry-all-errors -fsSL -o "vendor/$1.tar.gz" "$2"
     echo "$3  vendor/$1.tar.gz" | sha256sum -c -
     mkdir -p "vendor/$1"
     tar -xzf "vendor/$1.tar.gz" -C "vendor/$1" --strip-components=1

@@ -22,8 +22,8 @@ cflags = -O2 -pipe -march=x86-64-v2
 # (the same release as the compiler, checked against rust-lang.org's own checksum) are fetched and built with build-std
 v=$(rustc --version | cut -d' ' -f2)
 probe=
-if curl -fsSL -o rust-src.tar.xz "https://static.rust-lang.org/dist/rust-src-$v.tar.xz" \
-    && sum=$(curl -fsSL "https://static.rust-lang.org/dist/rust-src-$v.tar.xz.sha256" | cut -d' ' -f1) \
+if curl --retry 3 --retry-all-errors -fsSL -o rust-src.tar.xz "https://static.rust-lang.org/dist/rust-src-$v.tar.xz" \
+    && sum=$(curl --retry 3 --retry-all-errors -fsSL "https://static.rust-lang.org/dist/rust-src-$v.tar.xz.sha256" | cut -d' ' -f1) \
     && echo "$sum  rust-src.tar.xz" | sha256sum -c - >/dev/null \
     && tar -xf rust-src.tar.xz; then
     probe=1

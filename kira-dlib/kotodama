@@ -1,6 +1,6 @@
 [meta]
 name = kira-dlib
-version = 20.1
+version = 20.1.1
 description = "dlib machine learning toolkit with Python bindings (face landmarks), built for howdy - Alpine has no dlib package"
 license = BSL-1.0
 size = 60
@@ -10,21 +10,14 @@ url = git+https://github.com/davisking/dlib#v20.1
 sha256 = 0228e0eb2836fe34031d867d388501a1bcdda896
 
 [deps]
-build = gcc g++ make cmake python3-dev py3-setuptools py3-packaging openblas-dev libjpeg-turbo-dev libpng-dev curl
+build = gcc g++ make cmake python3-dev py3-setuptools py3-packaging openblas-dev libjpeg-turbo-dev libpng-dev
 runtime = python3 py3-numpy openblas liblapack libjpeg-turbo libpng
+rebuild_on = python3
 
 [build]
 cflags = -O2 -pipe -march=x86-64-v2
 
 %pre-build
-# dlib 20.0.1 bundles pybind11 2.12, which predates Python 3.14 support (added in
-# pybind11 3.0) - Alpine's python3 is 3.14, so swap in a 3.x copy under the exact
-# path dlib's tools/python/CMakeLists.txt add_subdirectory()s
-curl --retry 3 --retry-all-errors -sL -o pybind11.tar.gz https://github.com/pybind/pybind11/archive/refs/tags/v3.0.4.tar.gz
-echo "74b6a2c2b4573a400cafb6ecbf60c98df300cd3d0041296b913d02b2cbbb2676  pybind11.tar.gz" | sha256sum -c -
-rm -rf dlib/external/pybind11
-mkdir -p dlib/external/pybind11
-tar -xzf pybind11.tar.gz -C dlib/external/pybind11 --strip-components=1
 
 %build
 export CFLAGS="-O2 -pipe -march=x86-64-v2"

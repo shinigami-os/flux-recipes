@@ -1,6 +1,6 @@
 [meta]
 name = kira-materialyoucolor
-version = 3.0.4
+version = 3.0.4.1
 description = "Material You color generation (python bindings with the native celebi quantizer), used by Sleex's palette script - Alpine has no package for it"
 license = MIT
 size = 2
@@ -12,6 +12,7 @@ sha256 = 30b8dde034dce180845b0eaf52f72c5b22cd5b60bd7aff96804febae4e266276
 [deps]
 build = gcc g++ libc-dev python3-dev py3-setuptools py3-pybind11 py3-pybind11-dev
 runtime = python3 py3-pillow
+rebuild_on = python3
 
 [build]
 cflags = -O2 -pipe -march=x86-64-v2

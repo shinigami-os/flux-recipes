@@ -1,6 +1,6 @@
 [meta]
 name = kira-apicula
-version = 0.36.1
+version = 0.36.2
 description = "Apicula: Gowin FPGA bitstream database and tools (gowin_pack, gowin_unpack), with the msgspec and fastcrc wheels it needs"
 license = MIT
 size = 1
@@ -12,6 +12,7 @@ sha256 = 19b0d9dc62d09cb9af2e6e9f8cd034da5a4c2e3b63296da89b91eec08fd1ab3f
 [deps]
 build = python3 py3-pip py3-setuptools py3-setuptools_scm py3-wheel
 runtime = python3 py3-numpy
+rebuild_on = python3
 
 [build]
 cflags =

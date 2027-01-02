@@ -2,7 +2,7 @@
 name = kira-kagemusha
 version =
 description = "A decoy screen: every app sees the resolution you ask for (2K, 4K, any) and the real panel shows it scaled down, plus the runit service that keeps the evdi virtual display device present"
-license =
+license = GPL-2.0-only
 size = 1
 
 [source]
@@ -30,6 +30,7 @@ install -Dm755 build/kagemushad "$DESTDIR/usr/bin/kagemushad"
 install -Dm755 build/kage-edid "$DESTDIR/usr/bin/kage-edid"
 install -dm755 "$DESTDIR/etc/sv/kagemusha-evdi"
 install -m755 "$FLUX_RECIPE_DIR/files/kagemusha-evdi/run" "$DESTDIR/etc/sv/kagemusha-evdi/run"
+install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/kira-kagemusha/LICENSE"
 
 %post-install
 # the module ships with the Shinigami kernels built after the evdi patch; an older kernel just keeps the service retrying

@@ -69,5 +69,4 @@ udevadm control --reload 2>/dev/null && udevadm trigger --subsystem-match=i2c-de
 # single portal call and quickshell's own session died shortly after
 glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 
-echo "[kira-desktop-sleex] Sleex installed. Set it active with:"
-echo "  echo sleex > ~/.config/kira-desktop/active-de"
+echo "[kira-desktop-sleex] Sleex is ready: choose it on the login screen"

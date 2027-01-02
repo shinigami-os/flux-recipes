@@ -1,6 +1,6 @@
 [meta]
 name = kira-desktop-sleex
-version = 1.0.35
+version = 1.0.36
 description = "Sleex desktop environment meta-package (Hyprland + quickshell)"
 license = MIT
 size = 1
@@ -68,5 +68,12 @@ udevadm control --reload 2>/dev/null && udevadm trigger --subsystem-match=i2c-de
 # system"), which is why xdg-desktop-portal-gtk crash-looped on every
 # single portal call and quickshell's own session died shortly after
 glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+# an install from before 2026-12-13 left ~/.config to root: nothing could save there (LibreWolf: "profile cannot be loaded")
+for home in /home/*; do
+    if [ "$(stat -c %u "$home/.config" 2>/dev/null)" = 0 ]; then
+        chown -hR "$(stat -c %u:%g "$home")" "$home/.config"
+    fi
+done
 
 echo "[kira-desktop-sleex] Sleex is ready: choose it on the login screen"
